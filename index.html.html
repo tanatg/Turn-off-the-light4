@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turn Off The Lights 💡</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --surface: #111a14;
+    --card: #162019;
+    --green: #22c55e;
+    --green-dim: #15803d;
+    --green-glow: rgba(34,197,94,0.3);
+    --yellow: #facc15;
+    --yellow-glow: rgba(250,204,21,0.5);
+    --yellow-off: #2a2510;
+    --text: #e8f5e9;
+    --muted: #5a7a60;
+    --red: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Kanit', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(34,197,94,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,197,94,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(34,197,94,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 700px;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .screen.active { display: block; }
+
+  /* ===== INTRO SCREEN ===== */
+  .intro-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .game-title {
+    font-size: clamp(2.2rem, 8vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: var(--yellow);
+    text-shadow: 0 0 40px var(--yellow-glow), 0 0 80px rgba(250,204,21,0.2);
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { text-shadow: 0 0 40px var(--yellow-glow), 0 0 80px rgba(250,204,21,0.2); }
+    50% { text-shadow: 0 0 60px var(--yellow-glow), 0 0 120px rgba(250,204,21,0.3); }
+  }
+
+  .game-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .bulb-hero {
+    font-size: 5rem;
+    text-align: center;
+    margin: 20px 0;
+    animation: float 2.5s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .mission-box {
+    background: var(--card);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mission-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+
+  .mission-title {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 14px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .mission-text {
+    font-size: 0.95rem;
+    color: #b0ccb5;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .mission-text strong {
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .impact-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .pill {
+    background: var(--card);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--green);
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 30px rgba(34,197,94,0.4);
+    margin-top: 4px;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(34,197,94,0.6);
+  }
+  .start-btn:active { transform: translateY(0); }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+
+  /* ===== GAME SCREEN ===== */
+  .game-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid rgba(34,197,94,0.15);
+    border-radius: 16px;
+    padding: 14px 20px;
+    margin-bottom: 16px;
+  }
+
+  .hud-item {
+    text-align: center;
+  }
+
+  .hud-label {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .hud-value {
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .hud-value.score-val { color: var(--green); }
+  .hud-value.timer-val { color: var(--yellow); }
+  .hud-value.timer-val.urgent { color: var(--red); animation: urgentPulse 0.5s ease-in-out infinite; }
+
+  @keyframes urgentPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .timer-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    transition: width 1s linear, background 0.5s;
+    width: 100%;
+  }
+
+  .timer-bar.urgent { background: var(--red); }
+
+  /* Light Grid */
+  .lights-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 420px) {
+    .lights-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  }
+
+  .light-cell {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    position: relative;
+    border: 2px solid transparent;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .light-cell.on {
+    background: var(--yellow-off);
+    border-color: rgba(250,204,21,0.4);
+    box-shadow: 0 0 20px rgba(250,204,21,0.2), inset 0 0 15px rgba(250,204,21,0.08);
+    animation: lightFlicker 3s ease-in-out infinite;
+  }
+
+  .light-cell.on:nth-child(odd) { animation-delay: -1.2s; }
+  .light-cell.on:nth-child(3n) { animation-delay: -0.7s; }
+
+  @keyframes lightFlicker {
+    0%, 90%, 100% { box-shadow: 0 0 20px rgba(250,204,21,0.2), inset 0 0 15px rgba(250,204,21,0.08); }
+    95% { box-shadow: 0 0 35px rgba(250,204,21,0.4), inset 0 0 20px rgba(250,204,21,0.15); }
+  }
+
+  .light-cell.on:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 35px rgba(250,204,21,0.5), inset 0 0 20px rgba(250,204,21,0.15);
+    border-color: var(--yellow);
+  }
+  .light-cell.on:active { transform: scale(0.95); }
+
+  .light-cell.off {
+    background: #0d1410;
+    border-color: rgba(255,255,255,0.05);
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .light-cell.pop-anim {
+    animation: popOff 0.35s ease-out forwards;
+  }
+
+  @keyframes popOff {
+    0% { transform: scale(1.2); filter: brightness(2); }
+    40% { transform: scale(0.85); }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); filter: brightness(0.5); }
+  }
+
+  /* Particle burst */
+  .burst {
+    position: absolute;
+    pointer-events: none;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--yellow);
+    animation: burstOut 0.5s ease-out forwards;
+  }
+
+  @keyframes burstOut {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  /* Floating +1 */
+  .float-score {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 10px var(--green-glow);
+    animation: floatUp 0.8s ease-out forwards;
+    z-index: 999;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .result-emoji { font-size: 4rem; }
+
+  .result-title {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 900;
+    color: var(--yellow);
+    margin: 8px 0 4px;
+    text-shadow: 0 0 30px var(--yellow-glow);
+  }
+
+  .result-subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 300;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 420px) {
+    .impact-grid { grid-template-columns: 1fr; }
+  }
+
+  .impact-card {
+    background: var(--card);
+    border: 1px solid rgba(34,197,94,0.15);
+    border-radius: 16px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .impact-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green);
+    opacity: 0.4;
+  }
+
+  .impact-icon { font-size: 1.8rem; margin-bottom: 8px; }
+
+  .impact-label {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .impact-number {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .impact-unit {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 300;
+    margin-top: 2px;
+  }
+
+  .rank-card {
+    background: linear-gradient(135deg, rgba(250,204,21,0.1), rgba(34,197,94,0.08));
+    border: 1px solid rgba(250,204,21,0.3);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .rank-label {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .rank-text {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+
+  .result-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .retry-btn {
+    flex: 1;
+    padding: 16px;
+    background: var(--green);
+    color: #000;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(34,197,94,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .retry-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 40px rgba(34,197,94,0.5);
+  }
+
+  .share-btn {
+    padding: 16px 20px;
+    background: transparent;
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.35);
+    border-radius: 14px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .share-btn:hover {
+    background: rgba(34,197,94,0.1);
+    border-color: var(--green);
+  }
+
+  /* Scroll */
+  #screen-game, #screen-result {
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  #screen-game::-webkit-scrollbar,
+  #screen-result::-webkit-scrollbar { display: none; }
+
+  /* Count-in overlay */
+  .countdown-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,15,13,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .countdown-number {
+    font-size: 8rem;
+    font-weight: 900;
+    color: var(--yellow);
+    text-shadow: 0 0 60px var(--yellow-glow);
+    font-family: 'Space Mono', monospace;
+    animation: countBounce 1s ease-out;
+  }
+
+  .countdown-text {
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  @keyframes countBounce {
+    0% { transform: scale(2); opacity: 0; }
+    30% { transform: scale(0.9); opacity: 1; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* Number count animation */
+  .count-animate {
+    animation: countUp 0.4s ease-out;
+  }
+  @keyframes countUp {
+    0% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO SCREEN ===== -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-header">
+    <div class="game-title">TURN OFF<br>THE LIGHTS</div>
+    <div class="game-subtitle">Energy Saving Challenge</div>
+  </div>
+
+  <div class="bulb-hero">💡</div>
+
+  <div class="mission-box">
+    <div class="mission-title">// ภารกิจของคุณ</div>
+    <div class="mission-text">
+      ในออฟฟิศมีไฟที่ถูก<strong>เปิดทิ้งไว้โดยไม่จำเป็น</strong><br>
+      ปิดไฟให้ได้มากที่สุดภายใน <strong>30 วินาที</strong><br><br>
+      💡 ทุก 1 หลอดที่ปิด = ประหยัดพลังงาน 1 ชั่วโมง<br>
+      🌍 ยิ่งปิดมาก = ยิ่งลดคาร์บอน = ยิ่งช่วยโลก
+    </div>
+  </div>
+
+  <div class="impact-pills">
+    <div class="pill">🔌 ลดการใช้พลังงาน</div>
+    <div class="pill">🌍 ลดคาร์บอน</div>
+    <div class="pill">🌱 ช่วยโลก</div>
+  </div>
+
+  <button class="start-btn" onclick="startCountdown()">👉 เริ่มเกม</button>
+</div>
+
+<!-- ===== GAME SCREEN ===== -->
+<div id="screen-game" class="screen">
+  <div class="game-hud">
+    <div class="hud-item">
+      <div class="hud-label">คะแนน</div>
+      <div class="hud-value score-val" id="score-display">0</div>
+    </div>
+    <div class="hud-item" style="text-align:center">
+      <div style="font-size:1.4rem">💡</div>
+      <div style="font-size:0.65rem;color:var(--muted);letter-spacing:2px;font-family:'Space Mono',monospace">ปิดไฟ!</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-label">เวลา</div>
+      <div class="hud-value timer-val" id="timer-display">30</div>
+    </div>
+  </div>
+
+  <div class="timer-bar-wrap">
+    <div class="timer-bar" id="timer-bar"></div>
+  </div>
+
+  <div class="lights-grid" id="lights-grid"></div>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-title" id="result-title">คุณปิดไฟได้ 0 ดวง!</div>
+    <div class="result-subtitle">สรุปผลกระทบด้านสิ่งแวดล้อม</div>
+  </div>
+
+  <div class="impact-grid">
+    <div class="impact-card">
+      <div class="impact-icon">⚡</div>
+      <div class="impact-label">พลังงานที่ประหยัด</div>
+      <div class="impact-number" id="res-energy">0</div>
+      <div class="impact-unit">ชั่วโมงของการใช้ไฟ</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-icon">🌍</div>
+      <div class="impact-label">ลดคาร์บอน</div>
+      <div class="impact-number" id="res-co2">0</div>
+      <div class="impact-unit">kg CO₂</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-icon">🌱</div>
+      <div class="impact-label">เทียบเท่าปลูกต้นไม้</div>
+      <div class="impact-number" id="res-trees">0</div>
+      <div class="impact-unit">ต้น</div>
+    </div>
+    <div class="impact-card">
+      <div class="impact-icon">🏆</div>
+      <div class="impact-label">Rank</div>
+      <div class="impact-number" id="res-rank" style="font-size:1.2rem">-</div>
+      <div class="impact-unit" id="res-rank-desc">-</div>
+    </div>
+  </div>
+
+  <div class="rank-card">
+    <div class="rank-label">// ข้อความจากโลก</div>
+    <div class="rank-text" id="rank-message">-</div>
+  </div>
+
+  <div class="result-btns">
+    <button class="retry-btn" onclick="retryGame()">🔁 เล่นอีกครั้ง</button>
+    <button class="share-btn" onclick="copyResult()">📋 คัดลอก</button>
+  </div>
+</div>
+
+<!-- Countdown overlay -->
+<div class="countdown-overlay" id="countdown-overlay" style="display:none">
+  <div class="countdown-number" id="count-num">3</div>
+  <div class="countdown-text">เตรียมพร้อม...</div>
+</div>
+
+<audio id="snd-pop" preload="auto"></audio>
+
+<script>
+  // ========== STATE ==========
+  let score = 0;
+  let timeLeft = 30;
+  let timerInterval = null;
+  let lights = []; // { id, on: bool }
+  const TOTAL_LIGHTS = 25;
+
+  // ========== AUDIO ==========
+  function playPop() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
+      g.gain.setValueAtTime(0.3, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+      o.start(ctx.currentTime);
+      o.stop(ctx.currentTime + 0.15);
+    } catch(e) {}
+  }
+
+  // ========== SCREENS ==========
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ========== COUNTDOWN ==========
+  function startCountdown() {
+    showScreen('screen-game');
+    buildGrid();
+    const overlay = document.getElementById('countdown-overlay');
+    const num = document.getElementById('count-num');
+    overlay.style.display = 'flex';
+    let c = 3;
+    num.textContent = c;
+
+    const iv = setInterval(() => {
+      c--;
+      if (c === 0) {
+        num.textContent = 'GO!';
+        num.style.color = 'var(--green)';
+        num.style.textShadow = '0 0 60px var(--green-glow)';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          startGame();
+        }, 700);
+        clearInterval(iv);
+      } else {
+        num.textContent = c;
+        num.style.color = 'var(--yellow)';
+        num.style.textShadow = '0 0 60px var(--yellow-glow)';
+        // re-trigger animation
+        num.style.animation = 'none';
+        void num.offsetWidth;
+        num.style.animation = 'countBounce 1s ease-out';
+      }
+    }, 1000);
+  }
+
+  // ========== BUILD GRID ==========
+  function buildGrid() {
+    const grid = document.getElementById('lights-grid');
+    grid.innerHTML = '';
+    lights = [];
+
+    const emojis = ['💡','💡','💡','💡','💡','💡','🔦','💡','💡','💡'];
+
+    for (let i = 0; i < TOTAL_LIGHTS; i++) {
+      lights.push({ id: i, on: true });
+      const cell = document.createElement('div');
+      cell.className = 'light-cell on';
+      cell.id = 'light-' + i;
+      cell.textContent = emojis[i % emojis.length];
+      cell.setAttribute('data-id', i);
+      cell.addEventListener('click', () => clickLight(i));
+      grid.appendChild(cell);
+    }
+  }
+
+  // ========== GAME LOGIC ==========
+  function startGame() {
+    score = 0;
+    timeLeft = 30;
+    updateHUD();
+    updateTimerBar();
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateHUD();
+      updateTimerBar();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function clickLight(id) {
+    if (!lights[id].on) return;
+    if (timeLeft <= 0) return;
+
+    lights[id].on = false;
+    score++;
+    updateHUD();
+    playPop();
+
+    const cell = document.getElementById('light-' + id);
+    cell.classList.remove('on');
+    cell.classList.add('off', 'pop-anim');
+    cell.textContent = '⬛';
+    cell.style.animation = 'popOff 0.35s ease-out forwards';
+
+    // Burst particles
+    spawnParticles(cell);
+    // Float +1
+    spawnFloatScore(cell);
+
+    setTimeout(() => {
+      cell.style.animation = '';
+    }, 400);
+  }
+
+  function spawnParticles(el) {
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      p.className = 'burst';
+      const angle = (i / 6) * Math.PI * 2;
+      const dist = 20 + Math.random() * 20;
+      p.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+      p.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.background = Math.random() > 0.5 ? 'var(--yellow)' : 'var(--green)';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 500);
+    }
+  }
+
+  function spawnFloatScore(el) {
+    const rect = el.getBoundingClientRect();
+    const fs = document.createElement('div');
+    fs.className = 'float-score';
+    fs.textContent = '+1';
+    fs.style.left = (rect.left + rect.width / 2 - 15) + 'px';
+    fs.style.top = rect.top + 'px';
+    document.body.appendChild(fs);
+    setTimeout(() => fs.remove(), 800);
+  }
+
+  function updateHUD() {
+    const sd = document.getElementById('score-display');
+    sd.textContent = score;
+    sd.classList.remove('count-animate');
+    void sd.offsetWidth;
+    sd.classList.add('count-animate');
+
+    const td = document.getElementById('timer-display');
+    td.textContent = timeLeft;
+    td.classList.toggle('urgent', timeLeft <= 10);
+  }
+
+  function updateTimerBar() {
+    const bar = document.getElementById('timer-bar');
+    bar.style.width = (timeLeft / 30 * 100) + '%';
+    bar.classList.toggle('urgent', timeLeft <= 10);
+  }
+
+  // ========== END GAME ==========
+  function endGame() {
+    setTimeout(() => {
+      showResult();
+    }, 400);
+  }
+
+  function showResult() {
+    showScreen('screen-result');
+
+    const energy = score;
+    const co2 = (score * 0.5).toFixed(1);
+    const trees = (score * 0.5 / 2.5).toFixed(1);
+
+    document.getElementById('result-title').textContent = `คุณปิดไฟได้ ${score} ดวง!`;
+    document.getElementById('res-energy').textContent = energy;
+    document.getElementById('res-co2').textContent = co2;
+    document.getElementById('res-trees').textContent = trees;
+
+    // Rank
+    let emoji, rank, rankDesc, msg;
+    if (score >= 22) {
+      emoji = '🏆'; rank = 'HERO'; rankDesc = 'Energy Champion';
+      msg = '"ขอบคุณจากโลกใบนี้ 🌏 คุณคือซูเปอร์ฮีโร่พลังงาน!"';
+    } else if (score >= 16) {
+      emoji = '⭐'; rank = 'PRO'; rankDesc = 'Green Officer';
+      msg = '"ยอดเยี่ยมมาก! ทุกหลอดที่ปิด คือลมหายใจของโลก 🌿"';
+    } else if (score >= 10) {
+      emoji = '👍'; rank = 'GOOD'; rankDesc = 'Eco Starter';
+      msg = '"ไม่เลว! เริ่มต้นดี ฝึกอีกนิดจะเก่งมากเลย 💪"';
+    } else {
+      emoji = '🌱'; rank = 'TRY'; rankDesc = 'Beginner';
+      msg = '"ไม่เป็นไร! โลกยังรอคุณอยู่ ลองใหม่อีกครั้งนะ 🌱"';
+    }
+
+    document.getElementById('result-emoji').textContent = emoji;
+    document.getElementById('res-rank').textContent = rank;
+    document.getElementById('res-rank-desc').textContent = rankDesc;
+    document.getElementById('rank-message').textContent = msg;
+  }
+
+  function retryGame() {
+    showScreen('screen-intro');
+  }
+
+  function copyResult() {
+    const energy = score;
+    const co2 = (score * 0.5).toFixed(1);
+    const trees = (score * 0.5 / 2.5).toFixed(1);
+    const text = `🎮 Turn Off The Lights - Energy Saving Game\n💡 ปิดไฟได้: ${score} ดวง\n⚡ ประหยัดพลังงาน: ${energy} ชม.\n🌍 ลดคาร์บอน: ${co2} kg CO₂\n🌱 เทียบเท่าปลูกต้นไม้: ${trees} ต้น`;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.share-btn');
+      btn.textContent = '✅ คัดลอกแล้ว!';
+      setTimeout(() => btn.textContent = '📋 คัดลอก', 2000);
+    }).catch(() => alert(text));
+  }
+</script>
+</body>
+</html>
